@@ -225,7 +225,7 @@ for w in W:
     shop_ring = '<svg class="shop-ring" viewBox="0 0 419 268" preserveAspectRatio="none" aria-hidden="true"><path d="M 232 224 C 180 229 105 227 59 209 C 22 195 3 177 11 145 C 22 103 80 65 146 42 C 211 20 283 12 339 30 C 386 45 414 69 400 101 C 385 137 331 166 275 195 C 226 221 180 240 147 251"/></svg>'
     shop_link = f'<a class="external booth-banner" href="{E(w["booth"])}" target="_blank" rel="noopener noreferrer"><img src="https://asset.booth.pm/static-images/banner/200x40_01.png" width="200" height="40" loading="lazy" decoding="async" alt="{E(full(w))}をBOOTHで見る">{shop_ring}</a>' if w.get("booth") and w["status"]!="完売" else ""
     shop=f'<p>販売価格：{E(w["price"])}　／　販売状況：{E(w["status"])}</p>'+(f'<p>{shop_link}</p>' if shop_link else "")
-    body=tpl('product',name=display_name(w),number=E(w['number']),id=E(w['id']),subtitle=subtitle(w),short=E(w['short']),spec=spec(w),main_image=pic(w['name'],w['image'],'..',priority='high'),gallery=gallery,overview=overview_blocks(w),steps=steps,howto_end=howto_end,catch=catch,video=video,contents='<ul>'+''.join(f'<li>{E(x)}</li>' for x in w['contents'])+'</ul>',rules=rules,shop=shop)
+    body=tpl('product',breadcrumb_name=E(full(w)),name=display_name(w),number=E(w['number']),id=E(w['id']),subtitle=subtitle(w),short=E(w['short']),spec=spec(w),main_image=pic(w['name'],w['image'],'..',priority='high'),gallery=gallery,overview=overview_blocks(w),steps=steps,howto_end=howto_end,catch=catch,video=video,contents='<ul>'+''.join(f'<li>{E(x)}</li>' for x in w['contents'])+'</ul>',rules=rules,shop=shop)
     page('products/'+w['id']+'.html',full(w),'products.html',body,w['short'],work=w)
 def article(n):
     body=para(n['body'])

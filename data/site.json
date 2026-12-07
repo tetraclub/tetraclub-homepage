@@ -1,0 +1,22 @@
+{
+  "preview": false,
+  "x": "https://x.com/tetra_club_0531",
+  "booth": "https://tetra-club.booth.pm/",
+  "form_endpoint": "https://formspree.io/f/xdkzrpgj",
+  "hero": {
+    "play_image": "",
+    "products": [
+      "logicolorite",
+      "onecoin"
+    ],
+    "og_image": ""
+  },
+  "about": [
+    "てとら倶楽部は、学生時代の同級生で、ボードゲームをつくっています。",
+    "大人になっても集まって遊ぶのは面白いもので、どうせなら遊ぶものまで自分たちでつくってしまおうと結成。",
+    "家族でも友人でも、ボードゲームに慣れていなくても、集まった時間がちょっと面白くなるようなゲームをつくっています。",
+    "ふざけることはありますが、ゲームづくりは真面目です。"
+  ],
+  "og_image": "",
+  "photo_free": true
+}

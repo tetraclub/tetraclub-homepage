@@ -99,4 +99,4 @@
 - GitHub Pages: Deploy from a branch / main / (root)、独自ドメイン tetraclub.jp、DNS check successful、Enforce HTTPS 有効（管理画面で確認）。
 - Ver.0.36を公開し、Ver.0.37〜0.42の差分を順次反映。
 - お問い合わせの実送信・受信は確認済み。Ver.0.42の変更後に実送信の再確認は未実施。
-- 旧ファイル整理、Google Search Console、SNS共有の実環境確認、公開サイトの表示速度測定は未完了。写真・動画は後日追加します。
+- 旧ファイル整理、Google Search Console、SNS共有の実環境確認、公開サイトの表示速度測定は完了。写真・動画は後日追加します。

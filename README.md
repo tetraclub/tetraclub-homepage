@@ -12,7 +12,7 @@
 - 作品の catch は個別ページ用キャッチコピー、short は共通の短い紹介文、overview は title/body/image の配列（各ブロックの本文は段落配列）、steps は title/text/image の配列、howto_end は遊び方の結末・補足の段落配列です。写真撮影リストでは作品メインが01、gallery が02〜04、overview が05〜07、steps が08〜10に対応します。hero.play_image はT-01です。
 - PDFは登録済みのWeb掲載用を使用。ルールブックを差し替える際は rules の相対パスを設定してください。
 - 動画は `data/products.json` の各作品の `video` にURLを指定して再生成。空文字または未設定の場合は試作・本番とも表示なし（見出し・仮枠・動画専用余白もなし）。YouTubeの通常URL・短縮URL・Shorts等は埋め込みと視聴リンク、それ以外は視聴リンクを表示します。外部動画の埋め込み許可・実再生は公開時に確認してください。
-- `data/news.json`: お知らせ。公開設定 published、日付 date、固有ID。sample が true の記事は本番生成時に除外。body は段落の配列。event は開催情報（項目名と値）、links は url/label、attachments は path/label、image は相対パス。updates は date/label/body の配列（追記は元記事の並び順を変えない）。archival が true の記事があると再構成の注記を表示。
+- `data/news.json`: お知らせ。公開設定 published、日付 date、固有ID。sample が true の記事は本番生成時に除外。body は段落の配列。event は開催情報（項目名と値）、links は url/label、attachments は path/label、image は相対パス。updates は date/label/body の配列（追記は元記事の並び順を変えない）。archival が true の記事は再構成した活動記録（date は実際の告知日ではなく掲載基準日）。一覧冒頭の注記は表示しない。
 - リニューアル記事 `site-renewal` の date は現在 null（試作では「公開日未定」）。本番公開前に実際の公開日を YYYY-MM-DD 形式で設定してください。未設定のままの本番生成は停止します。
 - `data/site.json`: 外部リンク、メインビジュアル、サークル紹介、送信先、試作モード。preview は確認が完了するまで true のままにしてください。
 - 写真は `assets/images/`、PDFは `assets/pdf/` に置き、JSONで相対パスを指定します。例: `assets/images/logicolorite-main.jpg`。元サイトの写真（旧 `assets/original/`）はVer.0.33から別配布の `tetraclub_original_images_archive.zip` に保管し、公開用サイトから分離しました。元の高解像度ロゴも保管ZIPに収録しています。保管ZIPはGitHub Pagesへアップロードしないでください。既存リポジトリに旧 `assets/original/` が残っている場合は、バックアップ確認後にそのフォルダを削除してコミットしてください（既存URLから参照されていないことを確認）。
@@ -67,3 +67,6 @@
 
 ## Ver.0.36 お知らせ追加
 - ボドサマ2026の出展告知（2026-05-02を掲載基準日とする再構成記事）・開催情報・公式リンク・2026-08-02のお礼の追記を追加。
+
+## Ver.0.37
+- お知らせ一覧冒頭の再構成に関する注記を削除。記事データ・掲載基準日・その他の表示は維持。

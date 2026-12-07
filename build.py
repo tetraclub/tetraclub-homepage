@@ -237,7 +237,7 @@ def article(n):
     for u in n.get('updates',[]):
         body+=f'<section class="news-update"><h3><time datetime="{E(u["date"])}">{E(u["date"].replace("-","."))}</time> {E(u.get("label","追記"))}</h3>{para(u["body"])}</section>'
     return f'<details id="{E(n["id"])}"><summary>{news_date(n)}<span class="news-title">{E(n["title"])}</span></summary><div class="news-body">{body}</div></details>'
-page('news.html','お知らせ','news.html',title('お知らせ','NEWS')+('<p class="news-archive-note">過去の出展記事は、リニューアルに伴い活動記録をもとに再構成しています。掲載日は開催日の3か月前を基準とし、アニマーレは当落発表日としています。</p>' if any(n.get('archival') for n in news) else '')+'<div class="news-list">'+(''.join(map(article,news)) or '<p>現在掲載中のお知らせはありません。</p>')+'</div>')
+page('news.html','お知らせ','news.html',title('お知らせ','NEWS')+'<div class="news-list">'+(''.join(map(article,news)) or '<p>現在掲載中のお知らせはありません。</p>')+'</div>')
 fields=[('name','お名前',True),('email','メールアドレス',True),('category','お問い合わせ種別',True),('work','対象作品',False),('message','お問い合わせ内容',True)]
 cats=['ゲームのルールについて','製品の不備・不足について','購入・販売について','取材・掲載について','イベント・お取引について','その他']
 def options(seq):return '<option value="">選択してください</option>'+''.join(f'<option value="{E(x)}">{E(x)}</option>' for x in seq)

@@ -60,6 +60,16 @@ class BuildTests(unittest.TestCase):
         log=self.run_build(False); self.assertIn(expected,log); self.assertEqual(before,self.snapshot()); self.assertEqual(manifest,(self.p/'data/generated-products.json').read_bytes())
     def test_01_rebuild_identical(self):
         before=self.snapshot();self.run_build();self.assertEqual(before,self.snapshot())
+    def test_breadcrumb_plain_name(self):
+        self.run_build()
+        for w in self.load('products'):
+            html=self.html('products/'+w['id']+'.html')
+            name=' '.join(filter(None,[w['name'],w.get('subtitle')]))
+            from html import escape
+            self.assertIn('<span class="breadcrumb-current">'+escape(name)+'</span>',html)
+            crumb=html.split('<div class="breadcrumbs">',1)[1].split('</div>',1)[0]
+            self.assertNotIn('<br',crumb)
+
     def test_02_news_add_hide(self):
         n=self.load('news');n.append(dict(id='test-news',date='2026-12-06',title='TEST NEWS',body=['test body'],published=True));self.save('news',n);self.run_build()
         for f in ('news.html','index.html'):self.assertIn('TEST NEWS',self.html(f))

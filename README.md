@@ -1,4 +1,4 @@
-# てとら倶楽部 公式サイト Ver.0.42（本番運用版）
+# てとら倶楽部 公式サイト Ver.0.43（本番運用版）
 
 公開日：2026年12月7日 ／ https://tetraclub.jp/
 
@@ -88,6 +88,9 @@
 ## Ver.0.42
 - お問い合わせフォームの案内文は入力画面のみ表示し、内容確認画面では非表示に変更。入力内容の修正で戻ると再表示します。送信処理と送信完了ページは変更していません。
 
+## Ver.0.43
+- トップページのサークル紹介文を改稿。データ（data/site.json）と生成済み index.html に反映。
+
 ## 本番運用時の更新手順（ブラウザ）
 1. GitHubの main ブランチから Download ZIP で最新のバックアップを取得します。
 2. 手元の最新版でデータを編集し、必要に応じて build.bat でHTMLを再生成します。
@@ -99,4 +102,5 @@
 - GitHub Pages: Deploy from a branch / main / (root)、独自ドメイン tetraclub.jp、DNS check successful、Enforce HTTPS 有効（管理画面で確認）。
 - Ver.0.36を公開し、Ver.0.37〜0.42の差分を順次反映。
 - お問い合わせの実送信・受信は確認済み。Ver.0.42の変更後に実送信の再確認は未実施。
-- 旧ファイル整理、Google Search Console、SNS共有の実環境確認、公開サイトの表示速度測定は完了。写真・動画は後日追加します。
+- 旧ファイル整理、Google Search Console の所有権確認・サイトマップ送信、SNS共有時のOGP表示確認、トップページのPageSpeed Insights測定は運用者による確認済み。写真・動画は後日追加します。
+- Google Search Console の所有権確認用HTMLはリポジトリのルートに残してください。差分アップロード時に削除する必要はありません。

@@ -4,7 +4,7 @@
   "booth": "https://tetra-club.booth.pm/",
   "form_endpoint": "https://formspree.io/f/xdkzrpgj",
   "hero": {
-    "play_image": "",
+    "play_image": "assets/images/tetraclub_hero_diagonal.webp",
     "products": [
       "logicolorite",
       "onecoin"

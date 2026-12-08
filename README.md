@@ -1,11 +1,27 @@
-# てとら倶楽部 公式サイト Ver.0.43（本番運用版）
+# てとら倶楽部 公式サイト Ver.0.44（自動公開対応）
 
 公開日：2026年12月7日 ／ https://tetraclub.jp/
 
-## まず見る方法（Windows）
+## Ver.0.44：GitHub Actionsによる自動公開（最新の運用手順）
+
+初回のみ `.github/workflows/deploy.yml` を main に追加し、Settings → Pages → Build and deployment → Source を GitHub Actions に変更する。Actions → Build and publish TetraClub website → Run workflow（main）で初回の公開を確認する。従来の独自ドメイン tetraclub.jp、Enforce HTTPS、Google所有権確認ファイルを維持する。初回の切替後に公開URL、サイトマップ、所有権確認HTML、問い合わせ画面を確認する。本節が以下の旧手動運用手順に優先する。
+
+### 日常更新（ブラウザだけで完結）
+1. GitHubの main で `data/site.json`（サークル紹介など）、`data/products.json`（作品情報）、`data/news.json`（お知らせ）を開く。
+2. 鉛筆マークで編集し、JSONの引用符・カンマ・括弧を維持して Commit changes する。HTMLの直接編集は不要。写真・PDFは先に assets 配下へアップロードし、次にJSONのパスを設定する。
+3. Actionsで最新の Build and publish TetraClub website が緑の成功表示になったことを確認してから公開サイトを再読み込みする。失敗時は該当の実行ログを確認して修正する。
+
+### 自動処理の仕様
+- mainへのコミットまたは手動実行で、GitHub側のPython 3.12が `build.py` を実行する。ローカルのPython、ZIPの再アップロード、生成済みHTMLのコミットは不要。
+- 生成・検証に成功した公開ファイルだけを `_site` に集めてデプロイする。既存のデザイン、CSS、JS、画像、PDF、SEO、OGP、サイトマップ、Google所有権確認ファイルを維持する。存在しない素材、不正なJSON、preview: true、不正なドメイン、サイトマップ不整合、ローカルリンク切れ等で停止した場合、デプロイは実行しない。
+- リポジトリ内の生成済みHTML・サイトマップ・生成管理JSONは自動コミットしないため、公開内容より古くなる場合がある。公開内容は実サイトで確認する。ローカルで最新の生成結果が必要なら、最新のソースを取得して `build.bat` を実行する。ローカルの画像軽量化ツールは従来どおりPython/Pillowが必要。
+- 従来方式へ戻す場合は、最新のデータからHTMLをローカルで再生成し、必要な生成ファイルを main に反映した上で Pages の Source を Deploy from a branch / main / (root) に戻す。旧HTMLのまま切り替えない。不要な自動公開ワークフローは無効化する。
+- 本番環境での初回Actions成功は設定切替後に確認する。ソースファイルを直接編集した場合の権限、Actions利用可否等はリポジトリ設定に依存する。
+
+## まず見る方法（Windows・ローカル確認）
 1. ZIPを右クリックし「すべて展開」。
 2. 展開されたフォルダの `index.html` をダブルクリック。
-3. ブラウザで閲覧してください。Pythonやサーバーは閲覧時には不要です。
+3. ブラウザで閲覧してください。Pythonやサーバーは閲覧時には不要です。ただし自動公開後のリポジトリ内HTMLは最新とは限りません。
 
 **本データは本番運用版です。** `data/site.json` の `preview` は false、リニューアル記事の公開日は 2026-12-07 に設定済みです。写真未登録の枠は Coming soon と表示し、動画は非表示です。フォームの実送信は有効です。ローカルで閲覧する際も実送信しないよう注意してください。フォントは外部サービスを利用し、オフライン時は代替書体になります。
 
@@ -91,14 +107,14 @@
 ## Ver.0.43
 - トップページのサークル紹介文を改稿。データ（data/site.json）と生成済み index.html に反映。
 
-## 本番運用時の更新手順（ブラウザ）
+## 旧方式の本番運用時の更新手順（手動生成・自動公開移行前の記録）
 1. GitHubの main ブランチから Download ZIP で最新のバックアップを取得します。
 2. 手元の最新版でデータを編集し、必要に応じて build.bat でHTMLを再生成します。
 3. ローカルで表示・リンクを確認します。本番モードでフォームの送信ボタンを押すと実送信される点に注意してください。
 4. GitHubのリポジトリのルートで Add file → Upload files を選び、差分ZIPを展開した中身をフォルダごとドラッグ＆ドロップします。ファイルの階層を保持してください。たとえば products/logicolorite.html は products フォルダ内、templates/product.html は templates フォルダ内です。ファイルだけをルートに投入しないでください。
 5. アップロード一覧のパスと main への反映設定を確認してコミットします。Actions の Pages 公開処理が成功した後、公開サイトで強制再読み込みして確認します。削除が必要なファイルは別途削除コミットします。
 
-## 公開設定・確認状況（2026-12-07）
+## 自動公開移行前の公開設定・確認状況（2026-12-07）
 - GitHub Pages: Deploy from a branch / main / (root)、独自ドメイン tetraclub.jp、DNS check successful、Enforce HTTPS 有効（管理画面で確認）。
 - Ver.0.36を公開し、Ver.0.37〜0.42の差分を順次反映。
 - お問い合わせの実送信・受信は確認済み。Ver.0.42の変更後に実送信の再確認は未実施。

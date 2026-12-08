@@ -1,0 +1,153 @@
+name: Build and publish TetraClub website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate production settings
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          site = json.loads(Path('data/site.json').read_text(encoding='utf-8'))
+          if site.get('preview') is not False:
+              raise SystemExit('Production requires preview: false in data/site.json')
+          if Path('CNAME').read_text(encoding='utf-8').strip() != 'tetraclub.jp':
+              raise SystemExit('Unexpected custom domain in CNAME')
+          PY
+      - name: Generate website
+        run: python build.py
+      - name: Prepare and validate public files
+        run: |
+          python - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote, quote
+          from xml.etree import ElementTree as ET
+
+          root = Path.cwd().resolve()
+          out = root / '_site'
+          if out.exists():
+              raise SystemExit('Unexpected existing _site directory')
+          works = json.loads((root / 'data/products.json').read_text(encoding='utf-8'))
+          pages = ['index.html', 'products.html', 'news.html', 'contact.html']
+          pages += [f'products/{work["id"]}.html' for work in works]
+          origin = 'https://tetraclub.jp/'
+          expected = {origin + ('' if p == 'index.html' else quote(p, safe='/')) for p in pages}
+          found = {e.text for e in ET.parse(root / 'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+          if found != expected:
+              raise SystemExit('Sitemap does not match the generated public pages')
+          if 'Sitemap: ' + origin + 'sitemap.xml' not in (root / 'robots.txt').read_text(encoding='utf-8'):
+              raise SystemExit('robots.txt is missing the sitemap URL')
+
+          # Publish only current generated pages and public assets, not source files.
+          verification = 'google9ae77d1d8e5e459f.html'
+          files = pages + ['thanks.html', 'robots.txt', 'sitemap.xml', 'CNAME', verification]
+          out.mkdir()
+          shutil.copytree(root / 'assets', out / 'assets')
+          for name in files:
+              src, dest = root / name, out / name
+              if not src.is_file():
+                  raise SystemExit(f'Missing public file: {name}')
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, dest)
+          # Preserve additional Google verification files, if present.
+          for src in root.glob('google*.html'):
+              if src.is_file():
+                  shutil.copy2(src, out / src.name)
+          (out / '.nojekyll').touch()
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.links = []
+                  self.robots = []
+                  self.canonical = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if a.get('id'):
+                      self.ids.add(a['id'])
+                  for key in ('href', 'src'):
+                      if a.get(key):
+                          self.links.append(a[key])
+                  if tag == 'meta' and a.get('name') == 'robots':
+                      self.robots.append(a.get('content', '').lower())
+                  if tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical.append(a.get('href'))
+
+          parsed = {}
+          for name in pages + ['thanks.html']:
+              p = Page()
+              p.feed((out / name).read_text(encoding='utf-8'))
+              parsed[name] = p
+              url = origin + ('' if name == 'index.html' else quote(name, safe='/'))
+              if p.canonical != [url]:
+                  raise SystemExit(f'Invalid canonical: {name}')
+              if any('noindex' in r for r in p.robots) != (name == 'thanks.html'):
+                  raise SystemExit(f'Invalid robots metadata: {name}')
+          for name, p in parsed.items():
+              for link in p.links:
+                  u = urlsplit(link)
+                  if u.scheme or u.netloc:
+                      continue
+                  if u.path.startswith('/'):
+                      dest = out / unquote(u.path.lstrip('/'))
+                  elif u.path:
+                      dest = (out / name).parent / unquote(u.path)
+                  else:
+                      dest = out / name
+                  dest = dest.resolve()
+                  if dest.is_dir():
+                      dest = dest / 'index.html'
+                  if out not in dest.parents or not dest.is_file():
+                      raise SystemExit(f'Broken local link in {name}: {link}')
+                  rel = dest.relative_to(out).as_posix()
+                  if u.fragment and rel in parsed and unquote(u.fragment) not in parsed[rel].ids:
+                      raise SystemExit(f'Broken anchor in {name}: {link}')
+          print(f'Validated {len(pages)} indexable pages, thanks page, assets and Google verification file.')
+          PY
+      - name: Upload public website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

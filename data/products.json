@@ -42,15 +42,15 @@
         "image": ""
       }
     ],
-    "image": "",
+    "image": "assets/images/logicolorite-main.webp",
     "gallery": [
       {
         "label": "パッケージ",
-        "image": ""
+        "image": "assets/images/logicolorite-package-corrected.webp"
       },
       {
         "label": "内容物",
-        "image": ""
+        "image": "assets/images/logicolorite-contents.webp"
       },
       {
         "label": "プレイ風景",
